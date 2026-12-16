@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohammad Hossein | 3D Animator</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ebee;--panel:#fff;--text:#20242b;--muted:#555d6a;--key:#c2382a;--line:#c9cdd4}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#2a2e35;--panel:#202329;--text:#eceae5;--muted:#abb2be;--key:#ff6a55;--line:#434a55}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 Archivo,system-ui,sans-serif}
+.wrap{max-width:960px;margin:auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;padding-top:40px;padding-bottom:18px}
+h1{margin:0;font-size:clamp(2rem,7vw,3.4rem);line-height:1;font-weight:800;font-stretch:125%}
+header p{margin:8px 0 0;color:var(--muted)}
+nav a{color:var(--muted);text-decoration:none;font-weight:600;margin-right:20px;padding-bottom:6px;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--text);border-color:var(--key)}
+.timeline{height:12px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12px)}
+main{padding-top:32px;padding-bottom:48px}
+.screen{aspect-ratio:16/9;background:#000;color:#ddd;display:grid;place-items:center;text-align:center}
+.screen iframe,.screen video{width:100%;height:100%;border:0;min-height:0}
+.screen p{padding:16px;margin:0}
+h2{margin:16px 0 0;font-size:1.3rem}
+#role{margin:0;color:var(--muted)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:28px}
+#list button{font:inherit;color:inherit;background:var(--panel);border:0;border-bottom:3px solid transparent;padding:0 0 8px;text-align:left;cursor:pointer}
+#list button[aria-pressed=true]{border-color:var(--key)}
+#list img,#list .ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+#list span{display:block;padding:8px 10px 0;line-height:1.35}
+#about{max-width:68ch}
+#about h2{margin:0 0 12px;font-size:1.8rem}
+a{color:var(--key)}
+:focus-visible{outline:3px solid var(--key);outline-offset:3px}
+footer{padding-bottom:40px}
+footer a{margin-right:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div><h1>Mohammad Hossein</h1><p>3D Animator and Layout Artist</p></div>
+  <nav><a href="#portfolio">Portfolio</a><a href="#about">About me</a></nav>
+</header>
+<div class="timeline"></div>
+<main class="wrap">
+  <section id="portfolio">
+    <div class="screen" id="screen"><p>No videos yet. Add your first one in videos.js.</p></div>
+    <h2 id="title"></h2><p id="role"></p>
+    <div id="list"></div>
+  </section>
+  <section id="about" hidden>
+    <h2>About Me</h2>
+    <p>I'm a 3D Animator with professional experience in animation and layout, having worked across different animation productions and creative environments.</p>
+    <p>I started my professional career at Aria Animation Studio, where I worked as a 3D Animator. This experience helped me develop my animation skills, understand professional production workflows, and build a solid foundation in character animation.</p>
+    <p>Later, I joined GIF Studio as a 3D Animator and Layout Artist. Working in both roles allowed me to expand my understanding of the animation production pipeline, combining character animation with scene composition and layout.</p>
+    <p>Currently, I work at Polydin Studio as a Cinematic Animator, taking on responsibilities as both a 3D Animator and Layout Artist. Joining Polydin was an important step in my career and my first introduction to video game development. It gave me the opportunity to explore the cinematic side of game production and understand how animation and visual storytelling contribute to the gaming experience.</p>
+    <p>Throughout my career, I've developed experience in 3D character animation, layout, scene composition, and cinematic production. I'm particularly interested in character performance, body mechanics, and creating believable movements that communicate personality and emotion.</p>
+    <p>I'm passionate about animation, visual storytelling, and continuously challenging myself to grow as an artist. My goal is to keep expanding my experience and contribute to ambitious projects in the animation and video game industries.</p>
+  </section>
+</main>
+<footer class="wrap" id="contact"></footer>
+<script src="videos.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const ytId = url => (url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+const items = VIDEOS.filter(v => v.file || (v.youtube && ytId(v.youtube)));
+
+function show(i) {
+  const v = items[i];
+  let player;
+  if (v.youtube) {
+    player = document.createElement("iframe");
+    player.src = "https://www.youtube-nocookie.com/embed/" + ytId(v.youtube) + "?rel=0";
+    player.title = v.title;
+    player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    player.allowFullscreen = true;
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+  } else {
+    player = document.createElement("video");
+    player.src = v.file;
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = "metadata";
+  }
+  $("screen").replaceChildren(player);
+  $("title").textContent = v.title;
+  $("role").textContent = v.role || "";
+  [...$("list").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+}
+
+items.forEach((v, i) => {
+  const button = document.createElement("button");
+  const thumb = document.createElement(v.youtube ? "img" : "video");
+  if (v.youtube) { thumb.src = "https://img.youtube.com/vi/" + ytId(v.youtube) + "/hqdefault.jpg"; thumb.alt = ""; }
+  else { thumb.src = v.file + "#t=0.5"; thumb.preload = "metadata"; thumb.muted = true; thumb.className = "ph"; }
+  const label = document.createElement("span");
+  label.textContent = v.title;
+  button.append(thumb, label);
+  button.onclick = () => show(i);
+  $("list").append(button);
+});
+if (items.length) show(0);
+
+const links = { email: ["Email me", "mailto:"], linkedin: ["LinkedIn", ""], youtube: ["YouTube", ""] };
+for (const [key, [text, prefix]] of Object.entries(links)) {
+  if (!CONTACT[key]) continue;
+  const a = document.createElement("a");
+  a.textContent = text;
+  a.href = prefix + CONTACT[key];
+  $("contact").append(a);
+}
+
+function route() {
+  const about = location.hash === "#about";
+  $("about").hidden = !about;
+  $("portfolio").hidden = about;
+  document.querySelectorAll("nav a").forEach(a =>
+    a.toggleAttribute("aria-current", a.hash === (about ? "#about" : "#portfolio")));
+  if (about) document.querySelector("#screen video")?.pause();
+  else return;
+  const frame = document.querySelector("#screen iframe");
+  if (frame) frame.src = frame.src;
+}
+addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
